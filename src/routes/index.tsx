@@ -42,7 +42,7 @@ function Index() {
   const { owner } = Route.useLoaderData();
   const { novo } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
-  const { games, ready, save, remove } = useGameCollection();
+  const { games, ready, save, remove } = useGameCollection(owner);
   const [search, setSearch] = useState("");
   const [platform, setPlatform] = useState("");
   const [status, setStatus] = useState("");

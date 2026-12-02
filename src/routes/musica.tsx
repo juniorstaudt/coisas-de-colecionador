@@ -65,7 +65,7 @@ function MusicPage() {
     ready,
     save,
     remove,
-  } = useLocalCollection<Album>(MUSIC_STORAGE_KEY, normalizeAlbum);
+  } = useLocalCollection<Album>("music", MUSIC_STORAGE_KEY, normalizeAlbum, owner);
   const [search, setSearch] = useState("");
   const [format, setFormat] = useState("");
   const [formOpen, setFormOpen] = useState(false);

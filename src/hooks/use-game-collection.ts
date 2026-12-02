@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCloudCollection } from "@/hooks/use-cloud-collection";
 
 import importedGames from "@/data/imported-games.json";
-import { imageIdsOf, loadGames, normalizeGame, saveGames, upsertGame, type Game } from "@/lib/games";
-import { deleteImages } from "@/lib/image-store";
+import { loadGames, normalizeGame, saveGames, type Game } from "@/lib/games";
 import {
   CURRENCY_FIX_FLAG_KEY,
   IMPORT_FLAG_KEY,
@@ -30,41 +29,18 @@ function loadLocalGames(): Game[] {
   return list;
 }
 
-/** The collection is kept in this browser (localStorage + IndexedDB photos); no login. */
-export function useGameCollection() {
-  const [games, setGames] = useState<Game[]>([]);
-  const [ready, setReady] = useState(false);
+/** Games live in Firebase; this browser keeps a backup copy (and the spreadsheet import). */
+export function useGameCollection(owner: boolean) {
+  const { items, ready, save, remove } = useCloudCollection<Game>({
+    kind: "games",
+    owner,
+    normalize: normalizeGame,
+    loadLocal: loadLocalGames,
+    saveLocal: saveLocalGames,
+  });
+  return { games: items, ready, save, remove };
+}
 
-  useEffect(() => {
-    setGames(loadLocalGames());
-    setReady(true);
-  }, []);
-
-  const persist = useCallback((next: Game[]) => {
-    saveGames(window.localStorage, next);
-    setGames(next);
-  }, []);
-
-  const save = useCallback(
-    (game: Game) => {
-      const previous = games.find((g) => g.id === game.id);
-      if (previous) {
-        const keep = new Set(imageIdsOf(game));
-        void deleteImages(imageIdsOf(previous).filter((id) => !keep.has(id)));
-      }
-      persist(upsertGame(games, game));
-    },
-    [games, persist],
-  );
-
-  const remove = useCallback(
-    (id: string) => {
-      const game = games.find((g) => g.id === id);
-      if (game) void deleteImages(imageIdsOf(game));
-      persist(games.filter((g) => g.id !== id));
-    },
-    [games, persist],
-  );
-
-  return { games, ready, save, remove };
+function saveLocalGames(list: Game[]) {
+  saveGames(window.localStorage, list);
 }

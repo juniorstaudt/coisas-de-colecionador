@@ -66,7 +66,7 @@ function BooksPage() {
     ready,
     save,
     remove,
-  } = useLocalCollection<Book>(BOOKS_STORAGE_KEY, normalizeBook);
+  } = useLocalCollection<Book>("books", BOOKS_STORAGE_KEY, normalizeBook, owner);
   const [search, setSearch] = useState("");
   const [format, setFormat] = useState("");
   const [status, setStatus] = useState("");

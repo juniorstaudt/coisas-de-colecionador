@@ -14,4 +14,6 @@
 - [x] Responsive check (mobile + desktop)
 - [x] Google login and cloud sync removed (owner-only catalog, kept in the browser)
 - [x] "Adicionar Item" button: choose Jogo, Música or Livro
-- [ ] Store collection in Firebase (waiting on user: project config + go-ahead)
+- [x] Store collection in Firebase (Firestore)
+- [ ] Owner creates the Firestore database, then opens the site unlocked to upload (waiting on user)
+- [ ] Photos in Firebase Storage (waiting on user: Storage availability on their plan)
