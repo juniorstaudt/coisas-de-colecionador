@@ -1,5 +1,6 @@
 import { Images, Pencil, PlayCircle, Trash2 } from "lucide-react";
 
+import { MoneyValue } from "@/components/collection/game-controls";
 import { GameCover, PlatinumSeal, StarRating } from "@/components/collection/media";
 import { Button } from "@/components/ui/button";
 import {
@@ -9,6 +10,7 @@ import {
   isPlatinum,
   starCount,
   verdictName,
+  youtubeId,
   type Game,
 } from "@/lib/games";
 
@@ -22,7 +24,7 @@ interface GameCardProps {
 
 export function GameCard({ game, onOpen, onEdit, onDelete }: GameCardProps) {
   return (
-    <article className="pixel-border group flex flex-col justify-between overflow-hidden rounded-2xl bg-card text-card-foreground transition duration-200 hover:-translate-y-1">
+    <article className="pixel-border group relative flex flex-col justify-between overflow-hidden rounded-2xl bg-card text-card-foreground transition duration-200 hover:-translate-y-1">
       <button
         type="button"
         onClick={onOpen}
@@ -49,11 +51,6 @@ export function GameCard({ game, onOpen, onEdit, onDelete }: GameCardProps) {
           )}
           {(game.youtubeUrl || game.photoIds.length > 0) && (
             <div className="absolute bottom-3 right-3 flex gap-1.5">
-              {game.youtubeUrl && (
-                <span className="flex items-center gap-1 rounded-md bg-chip px-2 py-1 text-[11px] font-bold text-chip-foreground">
-                  <PlayCircle className="size-3.5" /> Vídeo
-                </span>
-              )}
               {game.photoIds.length > 0 && (
                 <span className="flex items-center gap-1 rounded-md bg-chip px-2 py-1 text-[11px] font-bold text-chip-foreground">
                   <Images className="size-3.5" /> {game.photoIds.length}
@@ -70,8 +67,8 @@ export function GameCard({ game, onOpen, onEdit, onDelete }: GameCardProps) {
           </p>
 
           <div className="mb-3 grid grid-cols-2 gap-2 rounded-xl bg-muted p-3 text-xs">
-            <Stat label="Preço" value={formatPrice(game.price, game.currency)} />
-            <Stat label="Custo/Hora" value={`${formatPrice(costPerHour(game), game.currency)}/h`} />
+            <Stat label="Preço" value={<MoneyValue value={formatPrice(game.price, game.currency)} />} />
+            <Stat label="Custo/Hora Jogada" value={<MoneyValue value={`${formatPrice(costPerHour(game), game.currency)}/h`} />} />
             <Stat label="Horas" value={`${game.hoursPlayed || 0}h`} />
             <Stat
               label="Troféus"
@@ -96,6 +93,9 @@ export function GameCard({ game, onOpen, onEdit, onDelete }: GameCardProps) {
 
       <div className="flex items-center justify-between border-t-2 border-border bg-muted p-4">
         <StarRating stars={starCount(game.stars)} />
+        {youtubeId(game.youtubeUrl) && <Button variant="ghost" size="icon" className="absolute left-3 top-36 z-10 bg-chip text-chip-foreground" asChild>
+          <a href={`https://www.youtube.com/watch?v=${youtubeId(game.youtubeUrl)}`} target="_blank" rel="noopener noreferrer" aria-label={`Abrir vídeo de ${game.title} no YouTube`} title="Abrir no YouTube"><PlayCircle /></a>
+        </Button>}
         {onEdit && onDelete && (
           <div className="flex gap-2">
             <Button variant="tool" size="icon" onClick={onEdit} aria-label={`Editar ${game.title}`}>
@@ -116,7 +116,7 @@ export function GameCard({ game, onOpen, onEdit, onDelete }: GameCardProps) {
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div>
       <span className="block text-muted-foreground">{label}:</span>

@@ -39,3 +39,5 @@ use the editor.
 - Collection business rules (currency rates, cost per hour, platinum, filters) live as pure functions in `src/lib/games.ts` with tests in `src/test/games.test.ts`. Why: keeps rules testable and separate from UI.
 - The owner's spreadsheet lives as generated data in `src/data/imported-games.json` (built with `src/lib/spreadsheet-import.ts`) and is merged once per browser into the local collection, guarded by a localStorage flag. Why: the owner wanted the games in without signing in.
 - Add/edit/delete controls show only in "modo dono": `src/lib/owner.functions.ts` checks the `OWNER_PASSWORD` secret on the server (constant-time) and stores the flag in an encrypted `useSession` cookie (`SESSION_SECRET`); the index loader reads it via `getOwnerStatus`. Why: simplest owner-only editing without user accounts.
+
+- Game genres retain their legacy string storage and are split only for selection/filtering; dates use masked display inputs and ISO storage, and financial visibility is a presentation-only context. Why: new controls must not rewrite existing collection records.

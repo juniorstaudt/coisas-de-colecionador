@@ -1,9 +1,10 @@
 // Page frame shared by every collection section: header with tabs and totals,
 // a toolbar for filters + "Adicionar Item", the item grid and the pixel footer.
 import { Link } from "@tanstack/react-router";
-import { Moon, Sun } from "lucide-react";
-import type { ReactNode } from "react";
+import { Eye, EyeOff, Moon, Sun } from "lucide-react";
+import { useState, type ReactNode } from "react";
 
+import { MoneyValue, ValuesVisibleContext } from "@/components/collection/game-controls";
 import { AddItemButton } from "@/components/collection/AddItemButton";
 import { OwnerLock } from "@/components/collection/OwnerLock";
 import { PixelFooter } from "@/components/layout/PixelFooter";
@@ -17,7 +18,7 @@ import {
 } from "@/lib/games";
 
 export function kindInfo(kind: CollectionKind) {
-  return COLLECTION_KINDS.find((k) => k.id === kind)!;
+  return COLLECTION_KINDS.find((k) => k.id === kind) ?? COLLECTION_KINDS[0];
 }
 
 interface CollectionShellProps {
@@ -38,10 +39,12 @@ export function CollectionShell({
   filters,
   children,
 }: CollectionShellProps) {
+  const [valuesVisible, setValuesVisible] = useState(true);
   const { theme, toggle } = useTheme();
   const info = kindInfo(kind);
 
   return (
+    <ValuesVisibleContext.Provider value={valuesVisible}>
     <div className="relative flex min-h-screen flex-col text-foreground">
       <div className="sky-stars" aria-hidden />
 
@@ -97,10 +100,13 @@ export function CollectionShell({
             <span className="text-xs font-bold uppercase text-muted-foreground">
               Total ({info.label}):
             </span>
+            <Button variant="ghost" size="icon" onClick={() => setValuesVisible((visible) => !visible)} aria-label={valuesVisible ? "Ocultar valores" : "Mostrar valores"} title={valuesVisible ? "Ocultar valores" : "Mostrar valores"}>
+              {valuesVisible ? <Eye /> : <EyeOff />}
+            </Button>
             {totals.map((t) => (
               <span key={t.currency} className="flex items-baseline gap-1.5">
                 <strong className="text-base font-extrabold">
-                  {ready ? formatPrice(t.total, t.currency) : "…"}
+                  {ready ? <MoneyValue value={formatPrice(t.total, t.currency)} /> : "…"}
                 </strong>
                 {ready && (
                   <span className="text-[11px] font-semibold text-muted-foreground">
@@ -123,6 +129,7 @@ export function CollectionShell({
 
       <PixelFooter />
     </div>
+    </ValuesVisibleContext.Provider>
   );
 }
 

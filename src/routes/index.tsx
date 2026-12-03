@@ -10,6 +10,9 @@ import { useGameCollection } from "@/hooks/use-game-collection";
 import {
   PLATFORMS,
   STATUSES,
+  STAR_OPTIONS,
+  VERDICTS,
+  genreOptions,
   collectionTotals,
   filterGames,
   validateNewItemSearch,
@@ -46,14 +49,18 @@ function Index() {
   const [search, setSearch] = useState("");
   const [platform, setPlatform] = useState("");
   const [status, setStatus] = useState("");
+  const [genre, setGenre] = useState("");
+  const [stars, setStars] = useState("");
+  const [verdict, setVerdict] = useState("");
+  const genres = useMemo(() => genreOptions(games), [games]);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Game | null>(null);
   const [viewingId, setViewingId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<Game | null>(null);
 
   const visible = useMemo(
-    () => filterGames(games, { search, platform, status }),
-    [games, search, platform, status],
+    () => filterGames(games, { search, platform, status, genre, stars, verdict }),
+    [games, search, platform, status, genre, stars, verdict],
   );
   const totals = useMemo(() => collectionTotals(games), [games]);
   const viewing = games.find((g) => g.id === viewingId) ?? null;
@@ -115,6 +122,18 @@ function Index() {
               </option>
             ))}
           </select>
+          <select aria-label="Filtrar por gênero" value={genre} onChange={(e) => setGenre(e.target.value)} className={selectClass}>
+            <option value="">Todos os Gêneros</option>
+            {genres.map((value) => <option key={value} value={value}>{value}</option>)}
+          </select>
+          <select aria-label="Filtrar por nota" value={stars} onChange={(e) => setStars(e.target.value)} className={selectClass}>
+            <option value="">Todas as Notas</option><option value="unrated">Sem nota</option>
+            {STAR_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+          </select>
+          <select aria-label="Filtrar por veredito" value={verdict} onChange={(e) => setVerdict(e.target.value)} className={selectClass}>
+            <option value="">Todos os Vereditos</option><option value="unrated">Sem veredito</option>
+            {VERDICTS.map((option) => <option key={option.value} value={option.value}>{option.short}</option>)}
+          </select>
         </>
       }
     >
@@ -138,6 +157,7 @@ function Index() {
       />
 
       <GameFormDialog
+        genres={genres}
         open={owner && formOpen}
         game={editing}
         onOpenChange={setFormOpen}

@@ -101,6 +101,9 @@ export interface Game {
   price: number;
   currency: Currency;
   purchaseDate: string;
+  beatenDate?: string;
+  platinumDate?: string;
+  ean?: string;
   hoursPlayed: number;
   status: string;
   trophiesUnlocked: number;
@@ -234,10 +237,13 @@ export interface GameFilters {
   search: string;
   platform: string;
   status: string;
+  genre?: string;
+  stars?: string;
+  verdict?: string;
 }
 
 /** Search matches title, studio or publisher (case-insensitive); empty platform/status match all. */
-export function filterGames(games: Game[], { search, platform, status }: GameFilters): Game[] {
+export function filterGames(games: Game[], { search, platform, status, genre, stars, verdict }: GameFilters): Game[] {
   const term = search.trim().toLowerCase();
   return games.filter((g) => {
     const matchesSearch =
@@ -246,7 +252,10 @@ export function filterGames(games: Game[], { search, platform, status }: GameFil
       (!!g.publisher && g.publisher.toLowerCase().includes(term));
     const matchesPlatform = !platform || g.platform === platform;
     const matchesStatus = !status || g.status === status;
-    return matchesSearch && matchesPlatform && matchesStatus;
+    return matchesSearch && matchesPlatform && matchesStatus
+      && (!genre || gameGenres(g.genre).includes(genre))
+      && (!stars || (stars === "unrated" ? g.stars === "" : starCount(g.stars) === Number(stars)))
+      && (!verdict || (verdict === "unrated" ? g.verdict === "" : g.verdict === verdict));
   });
 }
 
@@ -262,6 +271,9 @@ export function normalizeGame(raw: Partial<Game>): Game {
     price: Number(raw.price) || 0,
     currency: raw.currency === "EUR" ? "EUR" : "BRL",
     purchaseDate: raw.purchaseDate ?? "",
+    beatenDate: raw.beatenDate ?? "",
+    platinumDate: raw.platinumDate ?? "",
+    ean: raw.ean ?? "",
     hoursPlayed: Number(raw.hoursPlayed) || 0,
     status: raw.status ?? "Na Fila",
     trophiesUnlocked: Number(raw.trophiesUnlocked) || 0,
@@ -302,4 +314,30 @@ export function upsertGame(games: Game[], game: Game): Game[] {
   const next = games.slice();
   next[index] = game;
   return next;
+}
+
+/** Keep the legacy genre string unchanged until the owner edits it. */
+export function gameGenres(value: string): string[] {
+  return [...new Set(value.split(/[·,;]/).map((part) => part.trim()).filter(Boolean))];
+}
+
+export function genreOptions(games: Pick<Game, "genre">[]): string[] {
+  return [...new Set(games.flatMap((game) => gameGenres(game.genre)))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+}
+
+export function maskDate(value: string): string {
+  const digits = value.replace(/\D/g, "").slice(0, 8);
+  return [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4)].filter(Boolean).join("/");
+}
+
+/** Invalid or incomplete dates cannot be saved; empty dates stay empty. */
+export function parseMaskedDate(value: string): string | null {
+  if (!value) return "";
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
+  if (!match) return null;
+  const day = Number(match[1]), month = Number(match[2]), year = Number(match[3]);
+  const date = new Date(0);
+  date.setUTCFullYear(year, month - 1, day);
+  if (year < 1 || date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
+  return `${match[3]}-${match[2]}-${match[1]}`;
 }

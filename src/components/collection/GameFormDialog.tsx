@@ -2,6 +2,7 @@ import { ImagePlus, Link2, Loader2, Upload, X } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
+import { GenreSelect, MaskedDateField } from "@/components/collection/game-controls";
 import { GameCover, StoredImage } from "@/components/collection/media";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -13,6 +14,8 @@ import {
   STATUSES,
   VERDICTS,
   normalizeGame,
+  formatDate,
+  parseMaskedDate,
   type Currency,
   type Game,
 } from "@/lib/games";
@@ -27,6 +30,9 @@ interface FormState {
   price: string;
   currency: Currency;
   purchaseDate: string;
+  beatenDate: string;
+  platinumDate: string;
+  ean: string;
   hoursPlayed: string;
   status: string;
   trophiesUnlocked: string;
@@ -50,6 +56,9 @@ const EMPTY: FormState = {
   price: "",
   currency: "BRL",
   purchaseDate: "",
+  beatenDate: "",
+  platinumDate: "",
+  ean: "",
   hoursPlayed: "",
   status: STATUSES[0],
   trophiesUnlocked: "",
@@ -74,7 +83,10 @@ function fromGame(g: Game): FormState {
     publisher: g.publisher || "",
     price: num(g.price),
     currency: g.currency,
-    purchaseDate: g.purchaseDate || "",
+    purchaseDate: g.purchaseDate ? formatDate(g.purchaseDate) : "",
+    beatenDate: g.beatenDate ? formatDate(g.beatenDate) : "",
+    platinumDate: g.platinumDate ? formatDate(g.platinumDate) : "",
+    ean: g.ean || "",
     hoursPlayed: num(g.hoursPlayed),
     status: g.status,
     trophiesUnlocked: num(g.trophiesUnlocked),
@@ -96,9 +108,10 @@ interface GameFormDialogProps {
   game: Game | null;
   onOpenChange: (open: boolean) => void;
   onSave: (game: Game) => void;
+  genres?: string[];
 }
 
-export function GameFormDialog({ open, game, onOpenChange, onSave }: GameFormDialogProps) {
+export function GameFormDialog({ open, game, onOpenChange, onSave, genres = [] }: GameFormDialogProps) {
   const [form, setForm] = useState<FormState>(EMPTY);
   const [coverMode, setCoverMode] = useState<"link" | "upload">("link");
   const [uploading, setUploading] = useState<"cover" | "gallery" | null>(null);
@@ -144,6 +157,13 @@ export function GameFormDialog({ open, game, onOpenChange, onSave }: GameFormDia
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    const purchaseDate = parseMaskedDate(form.purchaseDate);
+    const beatenDate = parseMaskedDate(form.beatenDate);
+    const platinumDate = parseMaskedDate(form.platinumDate);
+    if (purchaseDate === null || beatenDate === null || platinumDate === null) {
+      toast.error("Informe datas válidas (dd/mm/aaaa).");
+      return;
+    }
     saved.current = true;
     onSave(
       normalizeGame({
@@ -155,7 +175,10 @@ export function GameFormDialog({ open, game, onOpenChange, onSave }: GameFormDia
         publisher: form.publisher,
         price: parseFloat(form.price) || 0,
         currency: form.currency,
-        purchaseDate: form.purchaseDate,
+        purchaseDate,
+        beatenDate,
+        platinumDate,
+        ean: form.ean,
         hoursPlayed: parseFloat(form.hoursPlayed) || 0,
         status: form.status,
         trophiesUnlocked: parseInt(form.trophiesUnlocked) || 0,
@@ -241,7 +264,7 @@ export function GameFormDialog({ open, game, onOpenChange, onSave }: GameFormDia
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <Field label="Gênero" htmlFor="genre">
-              <input id="genre" placeholder="Ex: RPG, Ação" value={form.genre} onChange={set("genre")} className="field" />
+              <GenreSelect value={form.genre} options={genres} onChange={(genre) => setForm((f) => ({ ...f, genre }))} />
             </Field>
             <Field label="Estúdio" htmlFor="studio">
               <input id="studio" placeholder="Ex: FromSoftware" value={form.studio} onChange={set("studio")} className="field" />
@@ -268,7 +291,7 @@ export function GameFormDialog({ open, game, onOpenChange, onSave }: GameFormDia
               </div>
             </Field>
             <Field label="Data de Compra" htmlFor="purchaseDate">
-              <input id="purchaseDate" type="date" value={form.purchaseDate} onChange={set("purchaseDate")} className="field" />
+              <MaskedDateField id="purchaseDate" value={form.purchaseDate} onChange={(purchaseDate) => setForm((f) => ({ ...f, purchaseDate }))} />
             </Field>
             <Field label="Horas Jogadas" htmlFor="hoursPlayed">
               <input id="hoursPlayed" type="number" min="0" step="0.5" placeholder="Ex: 45" value={form.hoursPlayed} onChange={set("hoursPlayed")} className="field" />
@@ -315,6 +338,18 @@ export function GameFormDialog({ open, game, onOpenChange, onSave }: GameFormDia
                   <option key={v.value} value={v.value}>{v.label}</option>
                 ))}
               </select>
+            </Field>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <Field label="Zerado em" htmlFor="beatenDate">
+              <MaskedDateField id="beatenDate" value={form.beatenDate} onChange={(beatenDate) => setForm((f) => ({ ...f, beatenDate }))} />
+            </Field>
+            <Field label="Platinado em" htmlFor="platinumDate">
+              <MaskedDateField id="platinumDate" value={form.platinumDate} onChange={(platinumDate) => setForm((f) => ({ ...f, platinumDate }))} />
+            </Field>
+            <Field label="EAN" htmlFor="ean">
+              <input id="ean" type="text" value={form.ean} onChange={set("ean")} className="field" />
             </Field>
           </div>
 

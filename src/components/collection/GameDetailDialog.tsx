@@ -1,4 +1,4 @@
-import { Pencil, Trash2, X } from "lucide-react";
+import { ExternalLink, Pencil, Trash2, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import {
@@ -8,6 +8,7 @@ import {
   StoredImage,
   YouTubeEmbed,
 } from "@/components/collection/media";
+import { MoneyValue } from "@/components/collection/game-controls";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import {
@@ -19,6 +20,7 @@ import {
   isPlatinum,
   starCount,
   trophyProgress,
+  youtubeId,
   type Game,
 } from "@/lib/games";
 
@@ -67,12 +69,18 @@ export function GameDetailDialog({ game, onClose, onEdit, onDelete }: GameDetail
               </div>
 
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <Info label="Preço pago">{formatPrice(game.price, game.currency)}</Info>
-                <Info label="Custo por hora">
-                  {formatPrice(costPerHour(game), game.currency)}/h
+                <Info label="Preço pago"><MoneyValue value={formatPrice(game.price, game.currency)} /></Info>
+                <Info label="Custo/Hora Jogada">
+                  <MoneyValue value={`${formatPrice(costPerHour(game), game.currency)}/h`} />
                 </Info>
                 <Info label="Horas jogadas">{game.hoursPlayed || 0}h</Info>
                 <Info label="Data de compra">{formatDate(game.purchaseDate)}</Info>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <Info label="Zerado em">{formatDate(game.beatenDate || "")}</Info>
+                <Info label="Platinado em">{formatDate(game.platinumDate || "")}</Info>
+                <Info label="EAN">{game.ean || "—"}</Info>
               </div>
 
               <div className="rounded-xl bg-muted p-4">
@@ -117,6 +125,7 @@ export function GameDetailDialog({ game, onClose, onEdit, onDelete }: GameDetail
               {game.youtubeUrl && (
                 <Section title="Vídeo">
                   <YouTubeEmbed url={game.youtubeUrl} title={game.title} />
+                  {youtubeId(game.youtubeUrl) && <Button variant="outline" className="mt-3" asChild><a href={`https://www.youtube.com/watch?v=${youtubeId(game.youtubeUrl)}`} target="_blank" rel="noopener noreferrer"><ExternalLink /> Abrir no YouTube</a></Button>}
                 </Section>
               )}
 
