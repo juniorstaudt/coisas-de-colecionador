@@ -263,9 +263,10 @@ export function GameFormDialog({ open, game, onOpenChange, onSave, genres = [] }
           </fieldset>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <Field label="Gênero" htmlFor="genre">
+            <div>
+              <span className="mb-1 block font-bold">Gênero</span>
               <GenreSelect value={form.genre} options={genres} onChange={(genre) => setForm((f) => ({ ...f, genre }))} />
-            </Field>
+            </div>
             <Field label="Estúdio" htmlFor="studio">
               <input id="studio" placeholder="Ex: FromSoftware" value={form.studio} onChange={set("studio")} className="field" />
             </Field>
