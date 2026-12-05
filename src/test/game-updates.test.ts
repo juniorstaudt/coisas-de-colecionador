@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterGames, gameGenres, genreOptions, maskDate, normalizeGame, parseMaskedDate } from "@/lib/games";
+import { CURRENCY_CHOICES, NEW_GAME_DEFAULTS, STATUSES, filterGames, gameGenres, genreOptions, maskDate, normalizeGame, parseMaskedDate } from "@/lib/games";
 
 const games = [normalizeGame({ id: "a", genre: "RPG · Ação", stars: "4.5", verdict: "Cinema" }), normalizeGame({ id: "b", genre: "Puzzle", stars: "", verdict: "" })];
 const filters = { search: "", platform: "", status: "" };
@@ -36,5 +36,21 @@ describe("requested game fields and filters", () => {
   });
   it("preserves EAN as text including leading zeroes", () => {
     expect(normalizeGame({ ean: "0012345678901" }).ean).toBe("0012345678901");
+  });
+});
+
+describe("new game defaults", () => {
+  it("opens unplayed, unrated and priced in euros", () => {
+    expect(NEW_GAME_DEFAULTS).toEqual({
+      status: "Na Fila",
+      difficulty: "",
+      stars: "",
+      verdict: "",
+      currency: "EUR",
+    });
+  });
+  it("offers Na Fila first among statuses and euros first among currencies", () => {
+    expect(STATUSES[0]).toBe("Na Fila");
+    expect(CURRENCY_CHOICES[0]).toBe("EUR");
   });
 });

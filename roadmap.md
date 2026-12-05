@@ -20,3 +20,5 @@
 
 - [x] Game updates: multi-genre selection, financial visibility, masked dates, completion/platinum dates, EAN, YouTube links and genre/rating/verdict filters
 - [x] Owner-only eye button and shared saved money visibility for visitors
+
+- [x] New game form defaults: Na Fila, no difficulty/note/verdict, price in €

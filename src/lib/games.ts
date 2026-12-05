@@ -9,6 +9,9 @@ export const CURRENCIES: { value: Currency; label: string }[] = [
   { value: "EUR", label: "€ (Euro)" },
 ];
 
+/** Order shown in the price field: euros first, the currency most purchases were made in. */
+export const CURRENCY_CHOICES: Currency[] = ["EUR", "BRL"];
+
 /** Collection sections: tab label, item name in "Adicionar Item", page and count nouns. */
 export const COLLECTION_KINDS = [
   {
@@ -56,7 +59,22 @@ export const PLATFORMS = [
   { value: "Retrô", label: "Retrô / Outros" },
 ] as const;
 
-export const STATUSES = ["Zerado", "Jogando", "Na Fila", "Abandonado"] as const;
+export const STATUSES = ["Na Fila", "Zerado", "Jogando", "Abandonado"] as const;
+
+/** What a brand-new game starts with: nothing played or rated yet, priced in euros. */
+export const NEW_GAME_DEFAULTS: {
+  status: string;
+  difficulty: string;
+  stars: string;
+  verdict: string;
+  currency: Currency;
+} = {
+  status: STATUSES[0],
+  difficulty: "",
+  stars: "",
+  verdict: "",
+  currency: "EUR",
+};
 
 export const DIFFICULTIES = [
   { value: "barbada", short: "Barbada", label: "Barbada (Fácil)" },

@@ -5,7 +5,7 @@ import { toast } from "sonner";
 
 import { GameCover, StoredImage } from "@/components/collection/media";
 import { Button } from "@/components/ui/button";
-import { CURRENCIES, STAR_OPTIONS, type Currency } from "@/lib/games";
+import { CURRENCY_CHOICES, STAR_OPTIONS, SYMBOLS, type Currency } from "@/lib/games";
 import { deleteImages, saveUploadedImage } from "@/lib/image-store";
 
 export function Field({
@@ -241,9 +241,9 @@ export function PriceField({
           onChange={(e) => onCurrencyChange(e.target.value as Currency)}
           className="field w-24 shrink-0"
         >
-          {CURRENCIES.map((c) => (
-            <option key={c.value} value={c.value}>
-              {c.value === "BRL" ? "R$" : "€"}
+          {CURRENCY_CHOICES.map((c) => (
+            <option key={c} value={c}>
+              {SYMBOLS[c]}
             </option>
           ))}
         </select>

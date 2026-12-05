@@ -7,11 +7,13 @@ import { GameCover, StoredImage } from "@/components/collection/media";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import {
-  CURRENCIES,
+  CURRENCY_CHOICES,
   DIFFICULTIES,
+  NEW_GAME_DEFAULTS,
   PLATFORMS,
   STAR_OPTIONS,
   STATUSES,
+  SYMBOLS,
   VERDICTS,
   normalizeGame,
   formatDate,
@@ -54,18 +56,18 @@ const EMPTY: FormState = {
   studio: "",
   publisher: "",
   price: "",
-  currency: "BRL",
+  currency: NEW_GAME_DEFAULTS.currency,
   purchaseDate: "",
   beatenDate: "",
   platinumDate: "",
   ean: "",
   hoursPlayed: "",
-  status: STATUSES[0],
+  status: NEW_GAME_DEFAULTS.status,
   trophiesUnlocked: "",
   trophiesTotal: "",
-  difficulty: "de boas",
-  stars: "5",
-  verdict: "Topzera",
+  difficulty: NEW_GAME_DEFAULTS.difficulty,
+  stars: NEW_GAME_DEFAULTS.stars,
+  verdict: NEW_GAME_DEFAULTS.verdict,
   coverUrl: "",
   coverImageId: undefined,
   youtubeUrl: "",
@@ -284,8 +286,8 @@ export function GameFormDialog({ open, game, onOpenChange, onSave, genres = [] }
                   onChange={(e) => setForm((f) => ({ ...f, currency: e.target.value as Currency }))}
                   className="field w-24 shrink-0"
                 >
-                  {CURRENCIES.map((c) => (
-                    <option key={c.value} value={c.value}>{c.value === "BRL" ? "R$" : "€"}</option>
+                  {CURRENCY_CHOICES.map((c) => (
+                    <option key={c} value={c}>{SYMBOLS[c]}</option>
                   ))}
                 </select>
                 <input id="price" type="number" min="0" step="0.01" placeholder="0.00" value={form.price} onChange={set("price")} className="field min-w-0 flex-1" />
