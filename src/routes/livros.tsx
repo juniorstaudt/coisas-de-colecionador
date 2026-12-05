@@ -58,7 +58,7 @@ function bookView(b: Book): ItemView {
 }
 
 function BooksPage() {
-  const { owner } = Route.useLoaderData();
+  const { owner, valuesVisible } = Route.useLoaderData();
   const { novo } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const {
@@ -101,6 +101,7 @@ function BooksPage() {
     <CollectionShell
       kind="books"
       owner={owner}
+      valuesVisible={valuesVisible}
       ready={ready}
       totals={totals}
       filters={

@@ -57,7 +57,7 @@ function albumView(a: Album): ItemView {
 }
 
 function MusicPage() {
-  const { owner } = Route.useLoaderData();
+  const { owner, valuesVisible } = Route.useLoaderData();
   const { novo } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const {
@@ -94,6 +94,7 @@ function MusicPage() {
     <CollectionShell
       kind="music"
       owner={owner}
+      valuesVisible={valuesVisible}
       ready={ready}
       totals={totals}
       filters={

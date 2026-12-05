@@ -1,7 +1,7 @@
 // "Modo dono": the owner unlocks add/edit/delete with a password kept on the server.
 // The unlocked flag lives in an encrypted, httpOnly session cookie.
 import { createServerFn } from "@tanstack/react-start";
-import { useSession } from "@tanstack/react-start/server";
+import { setResponseHeader, useSession } from "@tanstack/react-start/server";
 
 type OwnerSession = { owner?: boolean };
 
@@ -27,8 +27,14 @@ async function passwordMatches(input: string, expected: string): Promise<boolean
 }
 
 export const getOwnerStatus = createServerFn({ method: "GET" }).handler(async () => {
+  setResponseHeader("Cache-Control", "no-store");
   const session = await useSession<OwnerSession>(sessionConfig());
-  return { owner: session.data.owner === true };
+  const fs = await import("./firestore.server");
+  const valuesVisible = await fs.readValuesVisible().catch((error: unknown) => {
+    console.error("Display preference unavailable", error);
+    return false;
+  });
+  return { owner: session.data.owner === true, valuesVisible };
 });
 
 export const unlockOwner = createServerFn({ method: "POST" })

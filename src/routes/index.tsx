@@ -42,7 +42,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { owner } = Route.useLoaderData();
+  const { owner, valuesVisible } = Route.useLoaderData();
   const { novo } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const { games, ready, save, remove } = useGameCollection(owner);
@@ -84,6 +84,7 @@ function Index() {
     <CollectionShell
       kind="games"
       owner={owner}
+      valuesVisible={valuesVisible}
       ready={ready}
       totals={totals}
       filters={

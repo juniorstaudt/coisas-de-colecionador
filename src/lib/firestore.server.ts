@@ -125,6 +125,21 @@ export async function putMany(kind: string, items: { id: string }[]): Promise<vo
 }
 
 /** True when this request carries the unlocked "modo dono" cookie. */
+export async function readValuesVisible(): Promise<boolean> {
+  const res = await call("/settings/display", {}, true);
+  if (res.status === 404) return true;
+  const doc = (await res.json()) as { fields?: { valuesVisible?: { booleanValue?: boolean } } };
+  return doc.fields?.valuesVisible?.booleanValue === true;
+}
+
+export async function writeValuesVisible(valuesVisible: boolean): Promise<void> {
+  await call("/settings/display?updateMask.fieldPaths=valuesVisible", {
+    method: "PATCH",
+    body: JSON.stringify({ fields: { valuesVisible: { booleanValue: valuesVisible } } }),
+  });
+}
+
+/** True when this request carries the unlocked "modo dono" cookie. */
 export async function requestIsOwner(): Promise<boolean> {
   const session = await useSession<{ owner?: boolean }>({
     password: process.env["SESSION_SECRET"]!,

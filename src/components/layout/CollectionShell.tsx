@@ -1,8 +1,11 @@
 // Page frame shared by every collection section: header with tabs and totals,
 // a toolbar for filters + "Adicionar Item", the item grid and the pixel footer.
 import { Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { Eye, EyeOff, Moon, Sun } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { toast } from "sonner";
+import { saveValuesVisible } from "@/lib/cloud.functions";
 
 import { MoneyValue, ValuesVisibleContext } from "@/components/collection/game-controls";
 import { AddItemButton } from "@/components/collection/AddItemButton";
@@ -24,6 +27,7 @@ export function kindInfo(kind: CollectionKind) {
 interface CollectionShellProps {
   kind: CollectionKind;
   owner: boolean;
+  valuesVisible: boolean;
   ready: boolean;
   totals: CurrencyTotal[];
   /** Filters shown in the toolbar, before the "Adicionar Item" button. */
@@ -34,12 +38,28 @@ interface CollectionShellProps {
 export function CollectionShell({
   kind,
   owner,
+  valuesVisible: savedValuesVisible,
   ready,
   totals,
   filters,
   children,
 }: CollectionShellProps) {
-  const [valuesVisible, setValuesVisible] = useState(true);
+  const [valuesVisible, setValuesVisible] = useState(savedValuesVisible);
+  const [savingVisibility, setSavingVisibility] = useState(false);
+  const saveVisibility = useServerFn(saveValuesVisible);
+  useEffect(() => setValuesVisible(savedValuesVisible), [savedValuesVisible, owner]);
+  async function toggleValues() {
+    if (!owner || savingVisibility) return;
+    setSavingVisibility(true);
+    try {
+      const result = await saveVisibility({ data: { valuesVisible: !valuesVisible } });
+      setValuesVisible(result.valuesVisible);
+    } catch {
+      toast.error("Não foi possível salvar a visibilidade dos valores.");
+    } finally {
+      setSavingVisibility(false);
+    }
+  }
   const { theme, toggle } = useTheme();
   const info = kindInfo(kind);
 
@@ -100,9 +120,9 @@ export function CollectionShell({
             <span className="text-xs font-bold uppercase text-muted-foreground">
               Total ({info.label}):
             </span>
-            <Button variant="ghost" size="icon" onClick={() => setValuesVisible((visible) => !visible)} aria-label={valuesVisible ? "Ocultar valores" : "Mostrar valores"} title={valuesVisible ? "Ocultar valores" : "Mostrar valores"}>
+            {owner && <Button variant="ghost" size="icon" disabled={savingVisibility} onClick={() => void toggleValues()} aria-label={valuesVisible ? "Ocultar valores" : "Mostrar valores"} title={valuesVisible ? "Ocultar valores" : "Mostrar valores"}>
               {valuesVisible ? <Eye /> : <EyeOff />}
-            </Button>
+            </Button>}
             {totals.map((t) => (
               <span key={t.currency} className="flex items-baseline gap-1.5">
                 <strong className="text-base font-extrabold">

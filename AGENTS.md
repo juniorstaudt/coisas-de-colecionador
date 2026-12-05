@@ -41,3 +41,4 @@ use the editor.
 - Add/edit/delete controls show only in "modo dono": `src/lib/owner.functions.ts` checks the `OWNER_PASSWORD` secret on the server (constant-time) and stores the flag in an encrypted `useSession` cookie (`SESSION_SECRET`); the index loader reads it via `getOwnerStatus`. Why: simplest owner-only editing without user accounts.
 
 - Game genres retain their legacy string storage and are split only for selection/filtering; dates use masked display inputs and ISO storage, and financial visibility is a presentation-only context. Why: new controls must not rewrite existing collection records.
+- Shared money visibility lives in Firestore settings/display, read by collection loaders and changed only through an owner-checked server function; never change item prices to hide them. Why: visitors inherit the owner's presentation choice across devices.

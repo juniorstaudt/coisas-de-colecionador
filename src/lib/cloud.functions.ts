@@ -44,6 +44,16 @@ export const saveCloudItem = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+export const saveValuesVisible = createServerFn({ method: "POST" })
+  .inputValidator((data: { valuesVisible: boolean }) => {
+    if (typeof data?.valuesVisible !== "boolean") throw new Error("Opção inválida");
+    return { valuesVisible: data.valuesVisible };
+  })
+  .handler(async ({ data }) => {
+    await (await ownerOnly()).writeValuesVisible(data.valuesVisible);
+    return { valuesVisible: data.valuesVisible };
+  });
+
 export const removeCloudItem = createServerFn({ method: "POST" })
   .inputValidator((d: { kind: CloudKind; id: string }) => ({ kind: kindOf(d?.kind), id: itemOf({ id: d?.id }).id }))
   .handler(async ({ data }) => {
