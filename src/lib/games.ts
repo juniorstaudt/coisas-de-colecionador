@@ -119,6 +119,7 @@ export interface Game {
   price: number;
   currency: Currency;
   purchaseDate: string;
+  releaseDate?: string;
   beatenDate?: string;
   platinumDate?: string;
   ean?: string;
@@ -295,6 +296,7 @@ export function normalizeGame(raw: Partial<Game>): Game {
     price: Number(raw.price) || 0,
     currency: raw.currency === "EUR" ? "EUR" : "BRL",
     purchaseDate: raw.purchaseDate ?? "",
+    releaseDate: raw.releaseDate ?? "",
     beatenDate: raw.beatenDate ?? "",
     platinumDate: raw.platinumDate ?? "",
     ean: raw.ean ?? "",

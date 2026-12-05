@@ -77,7 +77,8 @@ export function GameDetailDialog({ game, onClose, onEdit, onDelete }: GameDetail
                 <Info label="Data de compra">{formatDate(game.purchaseDate)}</Info>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+                <Info label="Data de Lançamento">{formatDate(game.releaseDate || "")}</Info>
                 <Info label="Zerado em">{formatDate(game.beatenDate || "")}</Info>
                 <Info label="Platinado em">{formatDate(game.platinumDate || "")}</Info>
                 <Info label="EAN">{game.ean || "—"}</Info>

@@ -32,6 +32,7 @@ interface FormState {
   price: string;
   currency: Currency;
   purchaseDate: string;
+  releaseDate: string;
   beatenDate: string;
   platinumDate: string;
   ean: string;
@@ -58,6 +59,7 @@ const EMPTY: FormState = {
   price: "",
   currency: NEW_GAME_DEFAULTS.currency,
   purchaseDate: "",
+  releaseDate: "",
   beatenDate: "",
   platinumDate: "",
   ean: "",
@@ -86,6 +88,7 @@ function fromGame(g: Game): FormState {
     price: num(g.price),
     currency: g.currency,
     purchaseDate: g.purchaseDate ? formatDate(g.purchaseDate) : "",
+    releaseDate: g.releaseDate ? formatDate(g.releaseDate) : "",
     beatenDate: g.beatenDate ? formatDate(g.beatenDate) : "",
     platinumDate: g.platinumDate ? formatDate(g.platinumDate) : "",
     ean: g.ean || "",
@@ -160,9 +163,10 @@ export function GameFormDialog({ open, game, onOpenChange, onSave, genres = [] }
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
     const purchaseDate = parseMaskedDate(form.purchaseDate);
+    const releaseDate = parseMaskedDate(form.releaseDate);
     const beatenDate = parseMaskedDate(form.beatenDate);
     const platinumDate = parseMaskedDate(form.platinumDate);
-    if (purchaseDate === null || beatenDate === null || platinumDate === null) {
+    if (purchaseDate === null || releaseDate === null || beatenDate === null || platinumDate === null) {
       toast.error("Informe datas válidas (dd/mm/aaaa).");
       return;
     }
@@ -178,6 +182,7 @@ export function GameFormDialog({ open, game, onOpenChange, onSave, genres = [] }
         price: parseFloat(form.price) || 0,
         currency: form.currency,
         purchaseDate,
+        releaseDate,
         beatenDate,
         platinumDate,
         ean: form.ean,
@@ -345,6 +350,9 @@ export function GameFormDialog({ open, game, onOpenChange, onSave, genres = [] }
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <Field label="Data de Lançamento" htmlFor="releaseDate">
+              <MaskedDateField id="releaseDate" value={form.releaseDate} onChange={(releaseDate) => setForm((f) => ({ ...f, releaseDate }))} />
+            </Field>
             <Field label="Zerado em" htmlFor="beatenDate">
               <MaskedDateField id="beatenDate" value={form.beatenDate} onChange={(beatenDate) => setForm((f) => ({ ...f, beatenDate }))} />
             </Field>

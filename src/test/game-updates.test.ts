@@ -39,6 +39,10 @@ describe("requested game fields and filters", () => {
     expect(ratingLabel("5")).toBe("5,0/5");
     expect(ratingLabel("")).toBe("Sem nota");
   });
+  it("keeps the release date as saved", () => {
+    expect(normalizeGame({ releaseDate: "2022-02-25" }).releaseDate).toBe("2022-02-25");
+    expect(normalizeGame({}).releaseDate).toBe("");
+  });
   it("preserves EAN as text including leading zeroes", () => {
     expect(normalizeGame({ ean: "0012345678901" }).ean).toBe("0012345678901");
   });
