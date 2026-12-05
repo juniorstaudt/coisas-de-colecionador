@@ -231,6 +231,12 @@ export function verdictName(value: string): string {
   return VERDICTS.find((v) => v.value === value)?.short ?? value;
 }
 
+/** Card label for the rating: "3,5/5", or "Sem nota" while the game is unrated. */
+export function ratingLabel(stars: string): string {
+  if (starCount(stars) === 0) return "Sem nota";
+  return `${formatStars(starCount(stars))}/5`;
+}
+
 /** "2022-02-25" -> "25/02/2022" without timezone shifts. */
 export function formatDate(iso: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);

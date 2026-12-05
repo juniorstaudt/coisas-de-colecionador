@@ -1,13 +1,11 @@
 import { Images, Pencil, PlayCircle, Trash2 } from "lucide-react";
 
-import { MoneyValue } from "@/components/collection/game-controls";
 import { GameCover, PlatinumSeal, StarRating } from "@/components/collection/media";
 import { Button } from "@/components/ui/button";
 import {
-  costPerHour,
   difficultyName,
-  formatPrice,
   isPlatinum,
+  ratingLabel,
   starCount,
   verdictName,
   youtubeId,
@@ -67,8 +65,8 @@ export function GameCard({ game, onOpen, onEdit, onDelete }: GameCardProps) {
           </p>
 
           <div className="mb-3 grid grid-cols-2 gap-2 rounded-xl bg-muted p-3 text-xs">
-            <Stat label="Preço" value={<MoneyValue value={formatPrice(game.price, game.currency)} />} />
-            <Stat label="Custo/Hora Jogada" value={<MoneyValue value={`${formatPrice(costPerHour(game), game.currency)}/h`} />} />
+            <Stat label="Nota" value={ratingLabel(game.stars)} />
+            <Stat label="Veredito" value={verdictName(game.verdict)} />
             <Stat label="Horas" value={`${game.hoursPlayed || 0}h`} />
             <Stat
               label="Troféus"
@@ -76,12 +74,9 @@ export function GameCard({ game, onOpen, onEdit, onDelete }: GameCardProps) {
             />
           </div>
 
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
             <span className="rounded bg-tag-difficulty px-2 py-1 font-bold text-tag-difficulty-foreground">
               Dif: {difficultyName(game.difficulty)}
-            </span>
-            <span className="rounded bg-tag-verdict px-2 py-1 font-bold text-tag-verdict-foreground">
-              {verdictName(game.verdict)}
             </span>
           </div>
 

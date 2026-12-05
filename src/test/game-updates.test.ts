@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CURRENCY_CHOICES, NEW_GAME_DEFAULTS, STATUSES, filterGames, gameGenres, genreOptions, maskDate, normalizeGame, parseMaskedDate } from "@/lib/games";
+import { CURRENCY_CHOICES, NEW_GAME_DEFAULTS, STATUSES, filterGames, gameGenres, genreOptions, maskDate, normalizeGame, parseMaskedDate, ratingLabel } from "@/lib/games";
 
 const games = [normalizeGame({ id: "a", genre: "RPG · Ação", stars: "4.5", verdict: "Cinema" }), normalizeGame({ id: "b", genre: "Puzzle", stars: "", verdict: "" })];
 const filters = { search: "", platform: "", status: "" };
@@ -33,6 +33,11 @@ describe("requested game fields and filters", () => {
   it("preserves separate completion and platinum dates", () => {
     const game = normalizeGame({ beatenDate: "2026-12-03", platinumDate: "2026-12-04" });
     expect([game.beatenDate, game.platinumDate]).toEqual(["2026-12-03", "2026-12-04"]);
+  });
+  it("labels the card rating with the half-point value or says it has none", () => {
+    expect(ratingLabel("3.5")).toBe("3,5/5");
+    expect(ratingLabel("5")).toBe("5,0/5");
+    expect(ratingLabel("")).toBe("Sem nota");
   });
   it("preserves EAN as text including leading zeroes", () => {
     expect(normalizeGame({ ean: "0012345678901" }).ean).toBe("0012345678901");
